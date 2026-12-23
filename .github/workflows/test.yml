@@ -1,0 +1,23 @@
+name: Dothires checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait --wait-timeout 120
+      - run: docker compose exec -T web python manage.py makemigrations --check
+      - run: docker compose exec -T web python manage.py test
+      - if: failure()
+        run: docker compose logs setup web worker
+  passkeys:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run python init_local.py
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run python manage.py test browser.passkeys browser.layout

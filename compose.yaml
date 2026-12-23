@@ -1,0 +1,71 @@
+name: dothires
+x-app: &app
+  build: .
+  image: dothires:local
+  environment:
+    DOTENV: /app/config/.env
+    DATABASE_URL: postgres://dothires:local-only@db:5432/dothires
+    REDIS_URL: redis://redis:6379/0
+    CLAMD_HOST: scanner
+    SCAN_UPLOADS: ${SCAN_UPLOADS:-false}
+    PUBLIC_URL: http://localhost:${PORT:-8000}
+  volumes:
+    - secrets:/app/config
+    - private:/app/private
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: dothires
+      POSTGRES_DB: dothires
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U dothires -d dothires"]
+      interval: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      retries: 30
+  scanner:
+    image: clamav/clamav:stable
+    profiles: [scan]
+    volumes:
+      - signatures:/var/lib/clamav
+  setup:
+    <<: *app
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    command:
+      - sh
+      - -ec
+      - |
+        if [ ! -f config/.env ]; then (cd config && python ../init_local.py); fi
+        python manage.py migrate --noinput
+        if [ "${PILOT:-0}" = 1 ]; then python manage.py pilot; fi
+  web:
+    <<: *app
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/',timeout=5)"]
+      interval: 10s
+      retries: 8
+  worker:
+    <<: *app
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    command: ["sh","-ec","while true; do python manage.py process; sleep 45; done"]
+    restart: on-failure
+volumes:
+  postgres:
+  secrets:
+  private:
+  signatures:
