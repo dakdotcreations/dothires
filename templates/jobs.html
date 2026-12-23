@@ -1,0 +1,51 @@
+{% extends 'base.html' %}{% load humanize icons %}
+{% block page_class %}home{% endblock %}
+{% block body %}
+<section class="hero">
+<div class="pitch">
+<h1>Find your next<br><span>teaching job.</span></h1>
+<p>Explore opportunities at verified schools across Uganda. Apply for free with one profile.</p>
+</div>
+<div class="portrait">
+<img src="/static/teacher.webp" alt="Teacher presenting a lesson in a classroom" fetchpriority="high" width="1050" height="700">
+<svg class="rays" viewBox="0 0 80 86" aria-hidden="true"><path d="M62 37 54 8M39 51 10 28M34 72 4 70" stroke="#354bd0" stroke-width="8" stroke-linecap="round"/></svg>
+</div>
+</section>
+<form class="search" role="search" action="/#results">
+<label>{% icon 'search' 23 %}<input type="search" name="q" aria-label="Job title, subject or school" placeholder="Job title, subject or school" value="{{ query }}"></label>
+<label>{% icon 'map-pin' 23 %}<input name="district" list="districts" aria-label="District" placeholder="All districts" value="{{ district }}"></label>
+<datalist id="districts">{% for d in districts %}<option value="{{ d }}">{% endfor %}</datalist>
+<button>Search jobs {% icon 'arrow-right' %}</button>
+</form>
+<section id="results">
+<div class="section-head">
+<h2>{% if query or district %}Search results{% else %}Latest openings{% endif %}</h2>
+{% if page.paginator.count %}<form class="sort" action="/#results">
+{% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}{% if district %}<input type="hidden" name="district" value="{{ district }}">{% endif %}
+{% icon 'arrow-down-wide-narrow' %}<select name="sort" aria-label="Sort jobs">
+<option value="new">Newest first</option><option value="closing" {% if sort == 'closing' %}selected{% endif %}>Closing soon</option><option value="salary" {% if sort == 'salary' %}selected{% endif %}>Highest pay</option>
+</select><noscript><button>Sort</button></noscript></form>{% endif %}
+</div>
+{% if query or district %}<p>{{ page.paginator.count }} result{{ page.paginator.count|pluralize }} &nbsp; <a href="/#results">Clear search</a></p>{% endif %}
+<div class="grid listings">
+{% for v in page %}
+<article class="card job">
+<div class="jobhead"><span class="subject">{% if 'Science' in v.subjects %}{% icon 'microscope' 26 %}{% elif 'Mathematics' in v.subjects %}{% icon 'calculator' 26 %}{% elif 'English' in v.subjects %}{% icon 'book-open' 26 %}{% else %}{% icon 'school' 26 %}{% endif %}</span>
+<div><h3><a href="/jobs/{{ v.pk }}/">{{ v.title }}</a></h3><span>{{ v.school }}</span></div></div>
+<div class="facts">
+<span>{% icon 'map-pin' 18 %}{{ v.district }}</span>
+<span>{% icon 'briefcase-business' 18 %}{{ v.contract }}</span>
+<span>{% icon 'graduation-cap' 19 %}{{ v.level }}</span></div>
+<div class="pay">UGX {{ v.salary_min|intcomma }} – {{ v.salary_max|intcomma }} <span>/ month</span></div>
+<div class="due">{% icon 'calendar-days' 18 %} Apply by {{ v.deadline|date:"j M Y" }} {% icon 'arrow-right' %}</div>
+</article>
+{% empty %}
+<section class="card empty">{% icon 'search' 32 %}
+{% if query or district %}<h3>No matching jobs</h3><p>Try another subject or district.</p><a href="/">View all jobs</a>
+{% else %}<h3>No openings yet</h3><p>Prepare your profile so you can apply when schools post new vacancies.</p><a href="{% if user.is_authenticated %}/desk/{% else %}/join/{% endif %}">Get started {% icon 'arrow-right' %}</a>{% endif %}</section>
+{% endfor %}
+</div>
+{% include 'pages.html' %}
+</section>
+{% if not user.is_authenticated %}<section class="invite"><div><h2>Hiring for your school?</h2><p>Post a vacancy and connect with teachers across Uganda.</p></div><a class="btn" href="/join/?role=School">Register a school {% icon 'arrow-right' %}</a></section>{% endif %}
+{% endblock %}

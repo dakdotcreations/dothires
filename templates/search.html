@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% load icons %}
+{% block head_title %}Find teachers{% endblock %}
+{% block body %}
+<a href="{% if admin %}/admin/hiring/vacancy/{% else %}/desk/{% endif %}" class="back">{% icon 'arrow-left' %} Vacancies</a>
+<h1>Find teachers</h1><p class="lead">{{ v.title }} · {{ v.school }}</p>
+<details class="card filters" {% if not request.GET %}open{% endif %}>
+<summary>{% icon 'sliders-horizontal' %} Search filters</summary>
+<form class="grid">
+<label>Primary subject<input name="primary_subject" value="{{ request.GET.primary_subject }}"></label>
+<label>District<input name="district" value="{{ request.GET.district }}"></label>
+<label>Level<input name="levels" value="{{ request.GET.levels }}"></label>
+<label>Skills<input name="skills" value="{{ request.GET.skills }}"></label>
+<label>Contract<input name="contracts" value="{{ request.GET.contracts }}"></label>
+<label>Years of experience<input name="experience" type="number" min="0" max="80" value="{{ request.GET.experience }}"></label>
+<label>Available by<input type="date" name="available" value="{{ request.GET.available }}"></label>
+<label>Tier<select name="tier"><option value="">All tiers</option>{% for tier in tiers %}<option {% if request.GET.tier == tier %}selected{% endif %}>{{ tier }}</option>{% endfor %}</select></label>
+<label class="tick"><input type="checkbox" name="relocate" {% if request.GET.relocate %}checked{% endif %}> Willing to relocate</label>
+<div class="row"><button>{% icon 'search' %} Search</button><a href="{{ request.path }}">Reset</a></div>
+</form></details>
+<h2>{{ page.paginator.count }} teacher{{ page.paginator.count|pluralize }}</h2>
+<div class="grid">{% for t in page %}<article class="card">{% include 'teacher.html' %}
+<form method="post" action="/jobs/{{ v.pk }}/connect/">{% csrf_token %}
+<input type="hidden" name="candidate" value="{{ t.pk }}">
+{% if admin %}<button name="action" value="Recommended">Recommend</button>
+{% else %}<button class="outline" name="action" value="Saved">Shortlist</button> <button name="action" value="Invited">Invite {% icon 'send' 18 %}</button>{% endif %}
+</form></article>{% empty %}<p>No matching teachers. Try a wider search.</p>{% endfor %}</div>{% include 'pages.html' %}{% endblock %}

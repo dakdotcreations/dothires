@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}
+<h1>{{ a.exam }}</h1>Question {{ index|add:1 }} of {{ a.questions|length }}
+<p id="timer" data-due="{{ a.due|date:'c' }}"></p><h2>{{ question.prompt }}</h2>
+<form method="post" id="test">{% csrf_token %}
+{% for c in question.choices %}<label><input type="radio" name="answer" value="{{ c }}" {% if answer == c %}checked{% endif %}> {{ c }}</label>{% empty %}<textarea maxlength="3000" aria-label="Your answer" name="answer">{{ answer }}</textarea>{% endfor %}
+<p id="saved" role="status"></p>{% if index %}<button name="action" value="back">Back</button>{% endif %}
+{% if index|add:1 < a.questions|length %}<button name="action" value="next">Next</button>{% else %}<button name="action" value="submit">Finish test</button>{% endif %}</form>{% endblock %}

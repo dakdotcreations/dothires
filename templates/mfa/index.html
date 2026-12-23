@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load icons %}
+{% block head_title %}Sign-in methods{% endblock %}
+{% block content %}<h1>Sign-in methods</h1>
+{% if user.is_staff and not is_mfa_enabled %}<p class="notice">Staff accounts require a passkey or authenticator app before accessing the workspace.</p>{% endif %}
+<h2>{% icon 'fingerprint' 24 %} Passkeys</h2><p>Sign in with your fingerprint, face or device PIN. Add one on a second device for backup.</p>
+<div class="row"><a class="btn" href="{% url 'mfa_add_webauthn' %}">Add a passkey</a>{% if authenticators.webauthn %}<a href="{% url 'mfa_list_webauthn' %}">Manage keys</a>{% endif %}</div>
+<hr><h2>{% icon 'shield-check' 24 %} Authenticator app</h2><p>Use a six-digit code from your authenticator app after verifying your email.</p>
+{% if authenticators.totp %}<a href="{% url 'mfa_deactivate_totp' %}">Deactivate app</a>{% else %}<a class="btn outline" href="{% url 'mfa_activate_totp' %}">Connect app</a>{% endif %}
+{% if is_mfa_enabled %}<hr><h2>{% icon 'key-round' 24 %} Recovery codes</h2><a href="{% url 'mfa_view_recovery_codes' %}">Save your backup codes</a>{% endif %}
+{% if not user.is_staff or is_mfa_enabled %}<hr><a href="/desk/">Continue to workspace {% icon 'arrow-right' 18 %}</a>{% endif %}{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% load icons %}
+{% block head_title %}{{ title|capfirst }}{% endblock %}
+{% block body %}
+<div class="editor">
+{% if user.is_authenticated %}<a class="back" href="/desk/">{% icon 'arrow-left' %} Workspace</a>{% endif %}
+<form class="card" method="post" enctype="multipart/form-data" {% if title == 'profile' or title == 'school' %}data-draft="{{ user.pk }}-{{ title }}"{% endif %}>
+<h1>{% if title == 'profile' %}Teaching profile{% elif title == 'school' %}School details{% elif title == 'vacancy' %}Vacancy details{% elif title == 'document' %}Upload document{% elif title == 'reference' %}Add a referee{% elif title == 'demo' %}Demo lesson{% else %}{{ title|capfirst }}{% endif %}</h1>
+{% if hint %}<p>{{ hint }}</p>{% endif %}
+{% csrf_token %}{{ form.non_field_errors }}
+<div class="fields">
+{% for field in form %}
+{% if field.name == 'primary_subject' %}<h2>Teaching experience</h2>{% elif field.name == 'contracts' %}<h2>Availability</h2>{% elif field.name == 'salary_min' %}<h2>Monthly salary in UGX</h2>{% elif field.name == 'contact_person' %}<h2>School contact</h2>{% elif field.name == 'start' %}<h2>Dates & publication</h2>{% endif %}
+<div class="field {% if field.field.widget.input_type == 'file' or field.field.widget.input_type == 'checkbox' or field.field.widget.template_name == 'django/forms/widgets/textarea.html' %}full{% endif %}">
+{% if field.use_fieldset %}<fieldset><legend>{{ field.label }}</legend>{{ field.errors }}{{ field }}</fieldset>
+{% elif field.field.widget.input_type == 'checkbox' %}<label class="tick">{{ field }} {{ field.label }}</label>
+{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <small>(optional)</small>{% endif %}</label>{{ field.errors }}{{ field }}{% endif %}
+{% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}</div>
+{% endfor %}
+</div>
+<button>{% if title == 'reference' %}Send request{% elif title == 'demo' %}Submit lesson{% elif title == 'document' %}Upload document{% elif title|length > 12 %}Send reference{% else %}Save {{ title }}{% endif %} {% icon 'arrow-right' 18 %}</button>
+</form></div>
+{% endblock %}

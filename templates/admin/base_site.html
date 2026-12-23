@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} · Dothires operations{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}"><img src="/static/logo.svg" width="32" height="32" alt=""> Dothires operations</a></div>{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<link rel="icon" href="/static/logo.svg">
+<link rel="stylesheet" href="/static/ops.css">{% endblock %}
+{% block userlinks %}<a href="/desk/">Workspace</a>{% if user.is_superuser %} / <a href="/reports/">Reports</a>{% endif %} / <a href="/security/">Security</a> / <a href="/logout/">Sign out</a>{% endblock %}
+{% block footer %}<footer id="footer">Dothires · Built by <a href="https://dakdot.com">Dakdot</a></footer>{% endblock %}

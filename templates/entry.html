@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load icons %}
+{% block head_title %}{% if signup %}Create account{% else %}Sign in{% endif %}{% endblock %}
+{% block content %}
+{% if missing %}<h1>Account unavailable</h1><p>Check the email you used or <a href="/join/">create an account</a>.</p>
+{% else %}
+{% if signup %}<h1>Create your account</h1><p>Join as a teacher or register your school.</p>
+{% else %}<h1>Welcome back</h1><p>Use your fingerprint, face or device PIN to sign in.</p>
+<button type="button" id="passkey_login" form="mfa_login" class="wide">{% icon 'fingerprint' 23 %} Sign in with a passkey</button>
+{% include "mfa/webauthn/snippets/login_script.html" %}
+<div class="divider">or use email</div>
+{% endif %}
+<form method="post" class="entry">{% csrf_token %}{{ form.non_field_errors }}
+{% if signup %}<fieldset><legend>I’m joining as</legend>{{ form.role.errors }}{{ form.role }}</fieldset>{% endif %}
+{{ form.contact.as_field_group }}
+<label class="tick">{{ form.remember }} {{ form.remember.label }}</label>
+{% if signup %}<p><a href="/terms/">Read our terms and privacy notice</a></p>{{ form.consent.errors }}<label class="tick">{{ form.consent }} {{ form.consent.label }}</label>{% endif %}
+<button class="wide {% if not signup %}outline{% endif %}">{% icon 'mail' %} Send verification code</button>
+</form>
+{% if signup %}<p>Already registered? <a href="/login/">Sign in</a></p>{% else %}<p>New to Dothires? <a href="/join/">Create an account</a></p>{% endif %}
+{% endif %}{% endblock %}

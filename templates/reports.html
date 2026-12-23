@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% load humanize icons %}
+{% block head_title %}Operations report{% endblock %}
+{% block body %}
+<a class="back" href="/desk/">{% icon 'arrow-left' %} Workspace</a>
+<h1>Operations report</h1>
+<div class="grid metrics">{% for key,value in data.items %}<article class="card">{{ key }}<strong>{{ value|intcomma }}</strong></article>{% endfor %}</div>
+<div class="grid">{% for key,rows in tables.items %}<section class="card"><h2>{{ key }}</h2>
+{% for row in rows %}<div class="item"><span>{% for field,value in row.items %}{% if field != 'total' %}{{ value|default_if_none:"—" }} {% if field == 'owed' %} UGX due{% endif %}{% endif %}{% endfor %}</span><strong>{{ row.total }}</strong></div>
+{% empty %}<p>No activity yet.</p>{% endfor %}</section>{% endfor %}</div>
+{% endblock %}

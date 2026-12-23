@@ -1,0 +1,53 @@
+{% load static icons %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block head_title %}Teaching jobs in Uganda{% endblock %} · Dothires</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Find teaching jobs at verified schools across Uganda or hire teachers with Dothires.">
+<meta property="og:title" content="Dothires · Teaching jobs in Uganda">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Explore openings at verified schools. Apply for free with one teaching profile.">
+<meta property="og:image" content="{{ public_url }}/static/dothires-share.jpg">
+<meta property="og:image:alt" content="Dothires — Teaching jobs in Uganda">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/static/icon-32.png" sizes="32x32">
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="manifest" href="/static/app.webmanifest">
+<link rel="preload" href="/static/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css">
+<script defer src="/static/site.js"></script>
+{% block extra_head %}{% endblock %}
+</head>
+<body class="{% block page_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a href="/" class="brand"><img width="38" height="38" src="/static/logo.svg" alt="">Dothires</a>
+<div id="navlinks">
+<a href="/" {% if request.path == '/' %}aria-current="page"{% endif %}>Find jobs</a>
+{% if user.is_authenticated %}
+<a href="/desk/" {% if request.path == '/desk/' %}aria-current="page"{% endif %}>Workspace</a>
+<a href="/security/" {% if '/security/' in request.path %}aria-current="page"{% endif %}>Security</a>
+{% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
+{% else %}<a href="/join/?role=School">For schools</a>{% endif %}
+</div>
+<div class="actions">
+{% if user.is_authenticated %}<a href="/logout/" aria-label="Sign out">{% icon 'log-out' 18 %} <span>Sign out</span></a>
+{% else %}<a href="/login/">Sign in</a><a class="btn" href="/join/">Get started</a>{% endif %}
+<button type="button" class="toggle" aria-controls="navlinks" aria-expanded="false" aria-label="Menu">{% icon 'menu' 24 %}</button>
+</div>
+</nav></header>
+<main id="main" class="wrap">
+{% for msg in messages %}<p class="notice" role="status">{{ msg }}</p>{% endfor %}
+<p hidden id="auth-error" role="alert" class="notice"></p>
+{% block body %}<section class="card narrow">{% block content %}{% endblock %}</section>{% endblock %}
+</main>
+<footer><div class="wrap"><span>© {% now 'Y' %} Dothires</span>
+<a href="/terms/">Terms & privacy</a>
+<span>Built by <a href="https://dakdot.com">Dakdot {% icon 'arrow-up-right' 16 %}</a></span></div></footer>
+{% block extra_body %}{% endblock %}
+</body></html>

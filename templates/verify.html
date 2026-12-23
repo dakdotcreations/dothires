@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load icons %}{% block head_title %}Verify email{% endblock %}{% block content %}
+<h1>Check your email</h1><p>Enter the six-digit code sent to <strong>{{ c.contact }}</strong>. It expires in five minutes.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post">{% csrf_token %}<label>Verification code<input class="code" name="code" maxlength="6" required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code"></label><button class="wide">Continue {% icon 'arrow-right' %}</button></form>
+<a href="{% if c.role %}/join/{% else %}/login/{% endif %}">Request a new code</a>{% endblock %}

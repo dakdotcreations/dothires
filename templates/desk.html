@@ -1,0 +1,50 @@
+{% extends 'base.html' %}{% load icons %}
+{% block head_title %}Workspace{% endblock %}
+{% block body %}
+<div class="section-head"><h1>Workspace</h1>
+{% if 'School' in roles and school.status == 'Verified' %}<a class="btn" href="/edit/vacancy/">{% icon 'plus' %} Post a vacancy</a>
+{% elif 'Teacher' in roles %}<a href="/">{% icon 'search' %} Find jobs</a>{% endif %}</div>
+{% if not user.authenticator_set.exists %}<p class="notice">{% icon 'shield-check' %} <a href="/security/">Set up a passkey or authenticator app</a> for extra protection.</p>{% endif %}
+<div class="columns workspace"><div class="stack">
+{% if user.is_staff %}<section class="card"><h2>{% icon 'settings' %} Administration</h2><div class="row"><a href="/admin/">Manage platform</a>{% if user.is_superuser %}<a href="/reports/">View reports</a>{% endif %}</div></section>{% endif %}
+{% if 'Teacher' in roles %}
+{% if not t %}<section class="card"><h2>{% icon 'graduation-cap' %} Build your teaching profile</h2><p>Tell schools what you teach, where you can work and when you’re available.</p><a class="btn" href="/edit/profile/">Create profile {% icon 'arrow-right' %}</a></section>
+{% else %}
+<section class="card"><div class="section-head"><h2>{{ t.name }}</h2><a href="/edit/profile/">{% icon 'pencil' 18 %} Edit profile</a></div>
+<p>{{ t.primary_subject }} · {{ t.district }} · {{ t.tier }}</p>
+<label>Profile {{ t.completeness }}% complete<progress value="{{ t.completeness }}" max="100"></progress></label>
+{% for b in t.valid_badges %}<p>{% icon 'badge-check' 18 %} {{ b.kind }} {% if b.expires %}until {{ b.expires|date:"d M Y" }}{% endif %}</p>{% endfor %}</section>
+<section class="card"><h2>{% icon 'briefcase-business' %} Applications & invitations</h2>{% for a in applications %}<a class="item" href="/pipeline/{{ a.pk }}/"><span>{{ a.vacancy }}<small>{{ a.status }}</small></span>{% icon 'chevron-right' %}</a>{% empty %}<p>When you apply or a school invites you, the conversation will appear here.</p><a href="/">Browse openings {% icon 'arrow-right' 18 %}</a>{% endfor %}</section>
+<section class="card"><h2>{% icon 'shield-check' %} Verification</h2><p>Add your ID, academic certificate, teaching qualification, CV and two references.</p>
+{% for d in t.document_set.all %}<p>{{ d.kind }} · {{ d.status }} {{ d.reason }}</p>{% endfor %}
+{% for r in t.reference_set.all %}<p>{{ r.name }} · {{ r.received|yesno:"Received,Waiting" }}</p>{% endfor %}
+<div class="row"><a href="/edit/document/">{% icon 'cloud-upload' %} Upload document</a><a href="/edit/reference/">{% icon 'plus' %} Add referee</a></div></section>
+<section class="card"><h2>{% icon 'clipboard-list' %} Assessments</h2>
+{% for a in t.attempt_set.all %}<p>{{ a.exam }} · {% if not a.submitted %}<a href="/attempt/{{ a.pk }}/0/">Resume</a>{% elif a.score == None %}Awaiting marks{% else %}{{ a.score }}%{% endif %}</p>{% endfor %}
+{% for exam in exams %}<details><summary>{{ exam }} · {{ exam.minutes }} min</summary><form method="post" action="/exam/{{ exam.pk }}/">{% csrf_token %}<label class="tick"><input required type="checkbox" name="honest"> I will work alone without outside help. Switching tabs is recorded.</label><button>Start or resume</button></form></details>{% empty %}<p>No tests available.</p>{% endfor %}</section>
+<section class="card"><h2>{% icon 'video' %} Demo lessons</h2>
+{% for d in t.demo_set.all %}<p>{{ d.topic }} · {{ d.score|default_if_none:"Under review" }}</p>{% if d.score != None %}{% for r in d.review_set.all %}<p>{{ r.comment }}</p>{% endfor %}{% endif %}{% empty %}<p>Share a short video or arrange a live lesson.</p>{% endfor %}
+<a href="/edit/demo/">Submit a lesson {% icon 'arrow-right' 18 %}</a></section>
+{% endif %}{% endif %}
+{% if 'School' in roles %}
+<section class="card"><h2>{% icon 'school' %} {{ school.name|default:"Register your school" }}</h2>
+{% if school.status == 'Suspended' %}<p>This school is suspended. Contact the Dothires team for help.</p>
+{% else %}<p>{% if school %}{{ school.district }} · {{ school.status }}{% else %}Submit your school details and registration document. After verification, you can post jobs and invite teachers.{% endif %}</p><a href="/edit/school/">{% if school %}Edit{% else %}Add{% endif %} school details {% icon 'arrow-right' 18 %}</a>{% endif %}</section>
+{% if school.status == 'Verified' %}{% for v in school.vacancy_set.all %}
+<article class="card"><h2>{{ v.title }}</h2><p>{{ v.status }} · Apply by {{ v.deadline|date:'j M Y' }}</p>
+<div class="row">{% if v.status == 'Open' %}<a href="/jobs/{{ v.pk }}/teachers/">{% icon 'search' %} Find teachers</a>{% endif %}
+{% if v.status != 'Filled' and v.status != 'Expired' %}<a href="/jobs/{{ v.pk }}/edit/">{% icon 'pencil' 18 %} Edit job</a>{% endif %}</div>
+{% for a in v.application_set.all %}<a class="item" href="/pipeline/{{ a.pk }}/"><span>{{ a.teacher }}<small>{{ a.source }} · {{ a.status }}</small></span>{% icon 'chevron-right' %}</a>{% empty %}<p>No candidates yet.</p>{% endfor %}</article>
+{% endfor %}{% endif %}{% endif %}
+{% if 'Reviewer' in roles %}<section class="card"><h2>{% icon 'notebook-pen' %} Assigned reviews</h2>
+{% for r in reviews %}<a class="item" href="/review/demo/{{ r.pk }}/">{{ r.demo.topic }} · Demo #{{ r.pk }}{% icon 'chevron-right' %}</a>{% endfor %}
+{% for a in marking %}<a class="item" href="/review/written/{{ a.pk }}/">{{ a.exam }} · Written #{{ a.pk }}{% icon 'chevron-right' %}</a>{% endfor %}
+{% if not reviews and not marking %}<p>No reviews waiting.</p>{% endif %}</section>{% endif %}
+</div><aside class="stack">
+<section class="card"><h2>{% icon 'bell' %} Notifications</h2>{% for n in inbox %}<p>{{ n.body }}<br><small>{{ n.created }}</small></p>{% empty %}<p>You’re up to date.</p>{% endfor %}
+<details><summary>Email preferences</summary><form method="post" action="/preferences/">{% csrf_token %}<label class="tick"><input type="checkbox" name="channels" value="Email" {% if 'Email' in user.channels %}checked{% endif %}> Email me updates</label><button class="outline">Save preferences</button></form></details></section>
+<section class="card"><h2>{% icon 'user-round' %} Account</h2><p>{{ user.email }}</p>
+<a href="/security/">Sign-in & recovery {% icon 'arrow-right' 18 %}</a>
+<details><summary>Close account</summary><p>Both options disable access immediately.</p><form action="/preferences/" method="post">{% csrf_token %}<label class="tick"><input type="checkbox" required> I understand</label><button name="action" value="Deactivate">Deactivate</button> <button name="action" value="Delete">Request deletion</button></form></details></section>
+</aside></div>
+{% endblock %}

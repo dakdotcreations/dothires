@@ -1,0 +1,15 @@
+@font-face{font-family:Jakarta;src:url(jakarta.woff2);font-weight:200 800;font-display:swap}
+html:root{--font-family-primary:Jakarta,sans-serif;--primary:#3148ca;--secondary:#24369f;--header-bg:#162248;--header-color:#fff;--header-branding-color:#fff;--breadcrumbs-bg:#3148ca;--default-button-bg:#3148ca;--button-bg:#3148ca;--button-hover-bg:#2235a4;--default-button-hover-bg:#2235a4}
+#site-name a{display:flex;gap:10px;align-items:center;font-weight:750;font-size:22px;letter-spacing:-.02em}
+#site-name img{border-radius:9px;background:white;padding:3px}
+#header #user-tools{font-size:14px;text-transform:none;letter-spacing:0}
+#content h1{font-size:32px;font-weight:700;letter-spacing:-.03em}
+.module caption,.module h2{font-size:16px;text-transform:none;letter-spacing:0;padding:12px}
+.module,.submit-row{border-radius:12px;overflow:auto}
+td,th{padding:12px;font-size:14px}
+input[type=submit],.button,.object-tools a{border-radius:9px;min-height:32px}
+#footer{padding:24px}
+@media(max-width:767px){#content h1{font-size:26px}#header #user-tools{line-height:2}}
+#site-name a:link,#site-name a:visited{color:white}
+#header #user-tools a{padding:5px 0;display:inline-block}
+#header #user-tools{overflow-wrap:anywhere}

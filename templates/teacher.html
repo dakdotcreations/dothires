@@ -1,0 +1,6 @@
+{% load icons %}{% if t.photo %}<img src="/files/photo/{{ t.pk }}/" alt="" class="avatar">{% endif %}
+<h2>{{ t.name }}</h2><strong>{{ t.primary_subject }} · {{ t.district }}</strong>
+<p>{{ t.levels }} · {{ t.experience }} years · {{ t.education }}</p><p>{{ t.skills }}</p>
+<details><summary>{{ t.tier }} · Profile & screening</summary><p>{{ t.bio }}</p>{{ t.other_subjects }} {{ t.curricula }} · {{ t.languages }}<p>{{ t.contracts }} · Available {{ t.available_from }}</p>
+{% for b in t.valid_badges %}<p>{% icon 'badge-check' 18 %} {{ b.kind }} · {{ b.issued|date:"M Y" }} {% if b.expires %}until {{ b.expires|date:"d M Y" }}{% endif %}</p>{% endfor %}
+{% for a in t.attempt_set.all %}{% if a.score != None %}<p>{{ a.exam }} · {{ a.score }}%</p>{% endif %}{% endfor %}</details>

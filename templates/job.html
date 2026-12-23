@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% load humanize icons %}
+{% block head_title %}{{ v.title }} at {{ v.school }}{% endblock %}
+{% block body %}
+<a class="back" href="/#results">{% icon 'arrow-left' %} All jobs</a>
+<div class="columns"><article class="card">
+<h1>{{ v.title }}</h1><p class="lead">{{ v.school }} · {{ v.district }}</p>
+<div class="facts"><span>{% icon 'graduation-cap' %}{{ v.level }}</span><span>{% icon 'briefcase-business' %}{{ v.contract }}</span><span>{% icon 'users' %}{{ v.positions }} position{{ v.positions|pluralize }}</span></div>
+<hr><h2>About the role</h2>{{ v.description|linebreaks }}
+<h2>Requirements</h2><ul><li>{{ v.subjects }} · {{ v.qualifications }}</li>
+<li>{{ v.experience }} years of experience or more</li><li>{{ v.minimum_tier }} tier or higher</li>
+{% if v.boarding %}<li>Boarding availability</li>{% endif %}{% if v.curriculum %}<li>{{ v.curriculum }}</li>{% endif %}{% if v.skills %}<li>{{ v.skills }}</li>{% endif %}</ul>
+</article>
+<aside class="card"><h2>Monthly salary</h2><strong>UGX {{ v.salary_min|intcomma }} – {{ v.salary_max|intcomma }}</strong>
+<p>{% icon 'calendar-days' %} Apply by {{ v.deadline|date:"j M Y" }}</p><p>{% icon 'clock-3' %} Start {{ v.start|date:"j M Y" }}</p>
+{% if existing %}<a class="btn wide" href="/pipeline/{{ existing.pk }}/">View application</a>
+{% elif apply and user.teacher %}<form method="post" action="/jobs/{{ v.pk }}/connect/">{% csrf_token %}<label>Optional note<textarea maxlength="200" name="note"></textarea></label><button class="wide" name="action" value="Applied">Apply with my profile</button></form>
+{% elif user.is_authenticated %}<a href="/desk/">Go to workspace</a>
+{% else %}<a class="btn wide" href="/login/">Sign in to apply</a><p>New here? <a href="/join/">Create a profile</a></p>{% endif %}</aside>
+</div>{% endblock %}
