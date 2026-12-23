@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load icons %}
+{% block head_title %}Development sign-in{% endblock %}
+{% block content %}
+<h1>Development sign-in</h1>
+<p>Use one of the sample accounts on this local server.</p>
+<form method="post">{% csrf_token %}
+{{ form.non_field_errors }}
+{{ form.login.as_field_group }}
+{{ form.password.as_field_group }}
+<label class="tick">{{ form.remember }} Remember me</label>
+<button class="wide">Sign in {% icon 'arrow-right' %}</button>
+</form>
+<a href="/login/">Use a passkey or email instead</a>
+{% endblock %}

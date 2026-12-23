@@ -16,5 +16,6 @@
 {% if signup %}<p><a href="/terms/">Read our terms and privacy notice</a></p>{{ form.consent.errors }}<label class="tick">{{ form.consent }} {{ form.consent.label }}</label>{% endif %}
 <button class="wide {% if not signup %}outline{% endif %}">{% icon 'mail' %} Send verification code</button>
 </form>
+{% if development %}<p><a href="?dev=1">{% icon "key-round" 18 %} Development password sign-in</a></p>{% endif %}
 {% if signup %}<p>Already registered? <a href="/login/">Sign in</a></p>{% else %}<p>New to Dothires? <a href="/join/">Create an account</a></p>{% endif %}
 {% endif %}{% endblock %}

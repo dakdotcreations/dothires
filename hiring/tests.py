@@ -1,4 +1,5 @@
 import re
+import uuid
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -403,3 +404,31 @@ class Hiring(TransactionTestCase):
 
         for model in [Authenticator, EmailAddress, m.Challenge, m.Notification]:
             self.assertFalse(admin.site.is_registered(model))
+
+
+class DevelopmentAccess(TestCase):
+    @override_settings(DEBUG=True, DEV_PASSWORD_LOGIN=True)
+    def test_password_login_respects_mfa_and_allowlist(self):
+        password = uuid.uuid4().hex
+        user = m.User.objects.create_user("teacher@example.test", password)
+        url = "/login/?dev=1"
+        data = {"login": user.email, "password": password}
+        self.assertRedirects(self.client.post(url, data), "/desk/")
+        self.client.logout()
+        Authenticator.objects.create(user=user, type="totp", data={})
+        self.assertRedirects(self.client.post(url, data), "/security/authenticate/")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.client.logout()
+        other = m.User.objects.create_user("other@example.test", password)
+        self.assertContains(
+            self.client.post(url, dict(login=other.email, password=password)),
+            "seeded development email",
+        )
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_development_option_requires_both_switches(self):
+        for debug, enabled in [(False, True), (True, False)]:
+            with self.settings(DEBUG=debug, DEV_PASSWORD_LOGIN=enabled):
+                self.assertNotContains(
+                    self.client.get("/login/?dev=1"), 'name="password"'
+                )

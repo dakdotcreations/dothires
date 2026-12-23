@@ -3,6 +3,7 @@ from datetime import timedelta
 from smtplib import SMTPException
 
 from allauth.account.adapter import get_adapter
+from allauth.account.forms import LoginForm
 from allauth.account.internal.flows.login import record_authentication
 from allauth.account.models import EmailAddress
 from allauth.account.utils import perform_login
@@ -26,6 +27,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from fido2.webauthn import AuthenticationResponse
 
+from .development import ADDRESSES
 from .models import Challenge, Membership, User
 
 
@@ -119,10 +121,24 @@ class Signup(Contact):
     )
 
 
+class DevelopmentLogin(LoginForm):
+    def clean_login(self):
+        email = super().clean_login().lower()
+        if email not in ADDRESSES.values():
+            raise forms.ValidationError("Use a seeded development email address.")
+        return email
+
+
 @never_cache
 def entry(request, signup=False):
     if request.user.is_authenticated:
         return redirect("desk")
+    development = settings.DEBUG and settings.DEV_PASSWORD_LOGIN and not signup
+    if development and request.GET.get("dev") == "1":
+        form = DevelopmentLogin(request.POST or None, request=request)
+        if form.is_valid():
+            return form.login(request, redirect_url=reverse("desk"))
+        return render(request, "development_login.html", {"form": form})
     form = (Signup if signup else Contact)(
         request.POST or None,
         initial={

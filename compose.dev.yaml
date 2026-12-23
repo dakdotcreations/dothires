@@ -1,0 +1,27 @@
+# Local development overlay. Keep the host and containers on the same database
+# and encryption keys. Only PostgreSQL is additionally exposed, on loopback.
+x-dev-env: &dev-env
+  DATABASE_URL: postgres://dothires:${POSTGRES_PASSWORD:?Set a URL-safe development DB password}@db:5432/dothires_dev
+  SECRET_KEY: ${SECRET_KEY:?Set a development secret}
+  MFA_KEY: ${MFA_KEY:?Set a development MFA key}
+  DEV_PASSWORD_LOGIN: ${DEV_PASSWORD_LOGIN:-false}
+  DEBUG: "true"
+
+services:
+  db:
+    environment:
+      POSTGRES_DB: dothires_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U dothires -d dothires_dev"]
+  setup:
+    image: dothires:dev
+    environment: *dev-env
+  web:
+    image: dothires:dev
+    environment: *dev-env
+  worker:
+    image: dothires:dev
+    environment: *dev-env

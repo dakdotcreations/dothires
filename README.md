@@ -26,6 +26,43 @@ Use `docker compose down` to stop. Preserve the secrets, postgres and private vo
 
 For local ClamAV scanning run `SCAN_UPLOADS=true docker compose --profile scan up --build -d`. Allow time for signature downloads. Uploads fail closed if scanning fails. Configure the daemon's stream and scan size limits to cover 100 MiB video before using large files. Scanning is disabled for ordinary development. Production settings reject disabled scanning.
 
+## Seeded PostgreSQL development
+
+The optional compose.dev.yaml overlay uses a separate project with PostgreSQL on the loopback interface. It uses the host development SECRET_KEY and MFA_KEY inside the containers, so a host management command and the Docker app share credentials. Use only fictional data. Keep the local .env private and outside Git.
+
+To reproduce this setup from a new checkout, run `uv sync --frozen` and `uv run python init_local.py` once. Add these settings to .env, replacing the placeholders. Use the same random URL-safe database secret in both places. Choose a different password for the sample users.
+
+```dotenv
+COMPOSE_FILE=compose.yaml:compose.dev.yaml
+COMPOSE_PROJECT_NAME=dothires-dev
+PORT=8000
+PUBLIC_URL=http://localhost:8000
+ALLOWED_HOSTS=localhost,127.0.0.1
+POSTGRES_PORT=55432
+POSTGRES_PASSWORD=<database-secret>
+DATABASE_URL=postgres://dothires:<database-secret>@127.0.0.1:55432/dothires_dev
+DEV_PASSWORD_LOGIN=True
+DEV_SEED_PASSWORD=<local-sample-password>
+```
+
+```sh
+docker compose up --build -d --wait
+uv run python manage.py devseed
+```
+
+Run devseed from the host. The sample password is only used to create accounts in an empty dothires_dev database. Repeating the command leaves existing passwords and activity unchanged. Skip the pilot and bootstrap commands above on this database.
+
+Open [development sign-in](http://localhost:8000/login/?dev=1). Sample accounts all use the example.test domain.
+
+| Role | Email addresses |
+| --- | --- |
+| Teacher | teacher@example.test, teacher2@example.test, teacher3@example.test |
+| School | school1@example.test, school2@example.test, school3@example.test |
+| Reviewer | reviewer@example.test, reviewer2@example.test |
+| Administrator | admin@example.test |
+
+Staff must enroll a passkey or authenticator app. The password form only accepts the sample emails with DEBUG and DEV_PASSWORD_LOGIN both enabled. It uses the same MFA checks as the rest of the application. Set DEV_PASSWORD_LOGIN=False and recreate the containers to switch off password sign-in.
+
 ## Using the pilot
 
 - Register a teacher or school with email. Old phone fields are retained in storage only. Phone-only accounts require a verified email migration before access. Sign-in codes expire after five minutes with five attempts and throttling per address and IP.

@@ -211,3 +211,6 @@ SECURE_REFERRER_POLICY = "same-origin"
 EMAIL_TIMEOUT = 10
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("HSTS_INCLUDE_SUBDOMAINS", default=False)
 SECURE_HSTS_PRELOAD = env.bool("HSTS_PRELOAD", default=False)
+
+# Local development only. Never enable password entry on production deployments.
+DEV_PASSWORD_LOGIN = env.bool("DEV_PASSWORD_LOGIN", default=False)
